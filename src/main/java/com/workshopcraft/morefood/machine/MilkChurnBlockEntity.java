@@ -136,6 +136,8 @@ public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContaine
     }
 
     public void serverTick() {
+        // milk loaded without a level (a dolly, a chunk, a command) catches the window and comparator up here
+        if (!isUpper() && showLevel()) level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
         final ItemStack in = items.get(IN);
         if (in.isEmpty()) return;
         final ItemStack back = swap(in, false);
@@ -149,14 +151,23 @@ public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContaine
     private void changed() {
         setChanged();
         if (level == null || level.isClientSide()) return;
+        showLevel();
+        level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+    }
+
+    /** Puts the window level on both halves. True when one of them had to change. */
+    private boolean showLevel() {
+        if (level == null) return false;
         final int shown = (milk() + BUCKET - 1) / BUCKET;
+        boolean moved = false;
         for (BlockPos at : new BlockPos[] {worldPosition, worldPosition.above()}) {
             final BlockState state = level.getBlockState(at);
             if (state.getBlock() instanceof MilkChurnBlock && state.getValue(MilkChurnBlock.MILK) != shown) {
                 level.setBlock(at, state.setValue(MilkChurnBlock.MILK, shown), 3);
+                moved = true;
             }
         }
-        level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+        return moved;
     }
 
     @Override
