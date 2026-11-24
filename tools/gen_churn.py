@@ -147,6 +147,11 @@ def data():
     if f"{MOD}:block_milk_churn" not in tag["values"]:
         tag["values"].append(f"{MOD}:block_milk_churn")
     w(p, tag)
+    # Workshop Core: the dolly carries the churn whole (it finds the other half from "half"), its item unlocks the dolly
+    # recipe, and Core's bucket and bottle helpers know our milk bottle
+    w(f"{ERA}/data/workshopcore/tags/block/dolly_carryable.json", {"values": [f"{MOD}:block_milk_churn"]})
+    w(f"{ERA}/data/workshopcore/tags/item/dolly_carryable.json", {"values": [f"{MOD}:block_milk_churn"]})
+    w(f"{ERA}/data/workshopcore/tags/item/milk_bottles.json", {"values": [f"{MOD}:item_milk_bottle"]})
 
 
 def lang():

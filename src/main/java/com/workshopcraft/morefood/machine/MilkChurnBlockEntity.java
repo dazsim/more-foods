@@ -2,6 +2,8 @@ package com.workshopcraft.morefood.machine;
 
 import com.workshopcraft.morefood.MoreFoodItems;
 import com.workshopcraft.morefood.MoreFoodKitchen;
+import com.workshopcraft.workshopcore.machine.CoreFluids;
+import com.workshopcraft.workshopcore.machine.MachineTank;
 import com.workshopcraft.morefood.MoreFoodMachines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +32,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Milk in buckets (1000 mB) and bottles (250 mB). Hoppers and pipes put full or empty buckets and bottles in from the top
  * or sides of either half and take what comes back out of the bottom. The top half hands everything to the bottom one.
+ * The milk is a Workshop Core tank of {@link CoreFluids#milk()}, so fluid pipes fill and drain it from any side of either half.
  */
 public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContainer {
     public static final int CAPACITY = 8000, BUCKET = 1000, BOTTLE = 250;
@@ -38,7 +41,9 @@ public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContaine
     private static final int[] OUTPUT = {OUT};
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
-    private int milk;
+    /** Only milk, in and out on every side. Saved as the plain "milk" mB the item and older saves use. */
+    private final MachineTank tank = MachineTank.builder(CAPACITY).filter(CoreFluids::isMilk).build().listen(this::onTank);
+    private boolean loading;
 
     public MilkChurnBlockEntity(BlockPos pos, BlockState state) {
         super(MoreFoodMachines.churnEntity, pos, state);
@@ -55,31 +60,39 @@ public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContaine
     }
 
     public int milk() {
-        return milk;
+        return tank.amount();
+    }
+
+    /** The tank pipes see. Both halves give the bottom half's tank. */
+    public MachineTank tank() {
+        return main().tank;
+    }
+
+    private void onTank() {
+        if (!loading) changed();
     }
 
     public int space() {
-        return CAPACITY - milk;
+        return CAPACITY - milk();
+    }
+
+    /** Puts back the milk a broken churn kept. */
+    public void setMilk(int mb) {
+        final int clamped = Math.max(0, Math.min(CAPACITY, mb));
+        if (clamped == 0) tank.set(null, 0);
+        else tank.set(CoreFluids.milk(), clamped);
     }
 
     /** Takes mb out, or nothing when there is not that much. For whatever uses the milk later, like butter. */
-    /** Puts back the milk a broken churn kept. */
-    public void setMilk(int mb) {
-        milk = Math.max(0, Math.min(CAPACITY, mb));
-        changed();
-    }
-
     public boolean drain(int mb) {
-        if (milk < mb) return false;
-        milk -= mb;
-        changed();
+        if (milk() < mb) return false;
+        tank.extract(mb, false);
         return true;
     }
 
     public boolean fill(int mb) {
         if (space() < mb) return false;
-        milk += mb;
-        changed();
+        tank.insert(CoreFluids.milk(), mb, false);
         return true;
     }
 
@@ -101,7 +114,7 @@ public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContaine
         else if (stack.is(Items.BUCKET)) { mb = -BUCKET; back = new ItemStack(Items.MILK_BUCKET); }
         else if (stack.is(Items.GLASS_BOTTLE) && bottle != null) { mb = -BOTTLE; back = new ItemStack(bottle); }
         else return ItemStack.EMPTY;
-        if (mb > 0 ? space() < mb : milk < -mb) return ItemStack.EMPTY;
+        if (mb > 0 ? space() < mb : milk() < -mb) return ItemStack.EMPTY;
         if (apply) {
             if (mb > 0) fill(mb);
             else drain(-mb);
@@ -136,7 +149,7 @@ public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContaine
     private void changed() {
         setChanged();
         if (level == null || level.isClientSide()) return;
-        final int shown = (milk + BUCKET - 1) / BUCKET;
+        final int shown = (milk() + BUCKET - 1) / BUCKET;
         for (BlockPos at : new BlockPos[] {worldPosition, worldPosition.above()}) {
             final BlockState state = level.getBlockState(at);
             if (state.getBlock() instanceof MilkChurnBlock && state.getValue(MilkChurnBlock.MILK) != shown) {
@@ -151,7 +164,9 @@ public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContaine
         super.loadAdditional(input);
         items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
-        milk = Math.max(0, Math.min(CAPACITY, input.getIntOr("milk", 0)));
+        loading = true;
+        setMilk(input.getIntOr("milk", 0));
+        loading = false;
     }
 
     @Override
@@ -159,7 +174,7 @@ public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContaine
         super.saveAdditional(output);
         ContainerHelper.saveAllItems(output, items);
         // left out when empty, so an emptied churn drops the same as a new one and they stack (1.20.1 copies this tag)
-        if (milk > 0) output.putInt("milk", milk);
+        if (milk() > 0) output.putInt("milk", milk());
     }
 
     //? if >=1.20.5 {
@@ -167,7 +182,7 @@ public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContaine
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        if (milk > 0) components.set(MoreFoodKitchen.MILK, milk);
+        if (milk() > 0) components.set(MoreFoodKitchen.MILK, milk());
     }
     //?}
 
@@ -176,13 +191,17 @@ public class MilkChurnBlockEntity extends BlockEntity implements WorldlyContaine
     @Override
     protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter components) {
         super.applyImplicitComponents(components);
-        milk = Math.max(0, Math.min(CAPACITY, components.getOrDefault(MoreFoodKitchen.MILK, 0)));
+        loading = true;
+        setMilk(components.getOrDefault(MoreFoodKitchen.MILK, 0));
+        loading = false;
     }
     //?} else if >=1.20.5 {
     /*@Override
     protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.DataComponentInput components) {
         super.applyImplicitComponents(components);
-        milk = Math.max(0, Math.min(CAPACITY, components.getOrDefault(MoreFoodKitchen.MILK, 0)));
+        loading = true;
+        setMilk(components.getOrDefault(MoreFoodKitchen.MILK, 0));
+        loading = false;
     }
     *///?}
 

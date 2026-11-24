@@ -142,6 +142,8 @@ public final class MoreFoodMachines {
         Machines.expose(() -> grinderEntity);
         Machines.expose(() -> pressEntity);
         FluidTanks.expose(() -> sinkEntity, (sink, side) -> sink.fluidSides.on(sink.water, side));
+        // one milk tank in the bottom half; pipes fill and drain it on every side of either half
+        FluidTanks.expose(() -> churnEntity, (churn, side) -> churn.tank());
     }
 
     public static void registerMenus(BiConsumer<Identifier, MenuType<?>> registry) {

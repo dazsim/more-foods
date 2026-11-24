@@ -26,7 +26,7 @@ side = "BOTH"
 [[dependencies.${id}]]
 modId = "workshopcore"
 mandatory = true
-versionRange = "[1.0.0-alpha.4,2.0)"
+versionRange = "[1.0.0-alpha.7,2.0)"
 ordering = "AFTER"
 side = "BOTH"
 [[dependencies.${id}]]
@@ -36,4 +36,4 @@ versionRange = "*"
 ordering = "NONE"
 side = "CLIENT"
 [modproperties.${id}]
-"workshopcore:features" = ["machine_parts"]
+"workshopcore:features" = ["machine_parts", "milk", "dolly"]

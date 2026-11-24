@@ -149,18 +149,22 @@ public class MilkChurnBlock extends BaseEntityBlock {
     //? if >=26.1 {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        // a dolly passes through so it can place its block here
+        if (com.workshopcraft.workshopcore.dolly.Dollies.isDolly(stack)) return InteractionResult.PASS;
         return onItem(stack, level, pos, player, hand);
     }
     //?} else if >=1.20.5 {
     /*@Override
     protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                                                   InteractionHand hand, BlockHitResult hit) {
+        if (com.workshopcraft.workshopcore.dolly.Dollies.isDolly(stack)) return net.minecraft.world.ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         return onItem(stack, level, pos, player, hand) == InteractionResult.PASS
                 ? net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION : net.minecraft.world.ItemInteractionResult.SUCCESS;
     }
     *///?} else {
     /*@Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (com.workshopcraft.workshopcore.dolly.Dollies.isDolly(player.getItemInHand(hand))) return InteractionResult.PASS;
         final InteractionResult result = onItem(player.getItemInHand(hand), level, pos, player, hand);
         return result == InteractionResult.PASS && player.getItemInHand(hand).isEmpty() ? useWithoutItem(state, level, pos, player, hit) : result;
     }

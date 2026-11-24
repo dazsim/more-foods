@@ -31,12 +31,12 @@
     "depends": {
         "fabricloader": ">=${loader}",
         "fabric-api": "*",
-        "workshopcore": ">=1.0.0-alpha.4 <2.0.0",
+        "workshopcore": ">=1.0.0-alpha.7 <2.0.0",
         "minecraft": "${minecraft}",
         "java": ">=${java}"
     },
     "custom": {
-        "workshopcore:features": ["machine_parts"]
+        "workshopcore:features": ["machine_parts", "milk", "dolly"]
     },
     "suggests": {
         "jei": "*"
