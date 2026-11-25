@@ -31,7 +31,7 @@
     "depends": {
         "fabricloader": ">=${loader}",
         "fabric-api": "*",
-        "workshopcore": ">=1.0.0-alpha.7 <2.0.0",
+        "workshopcore": ">=1.0.0-alpha.10 <2.0.0",
         "minecraft": "${minecraft}",
         "java": ">=${java}"
     },
