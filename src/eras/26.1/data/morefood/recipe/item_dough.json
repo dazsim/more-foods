@@ -4,7 +4,7 @@
   "ingredients": [
     "morefood:item_mixing_bowl",
     "morefood:item_flour",
-    "morefood:item_salt",
+    "#c:salt",
     "minecraft:water_bucket"
   ],
   "result": {

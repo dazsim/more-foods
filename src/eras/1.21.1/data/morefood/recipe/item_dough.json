@@ -9,7 +9,7 @@
       "item": "morefood:item_flour"
     },
     {
-      "item": "morefood:item_salt"
+      "tag": "c:salt"
     },
     {
       "item": "minecraft:water_bucket"

@@ -7,7 +7,7 @@
       "minecraft:milk_bucket",
       "morefood:item_milk_bottle"
     ],
-    "morefood:item_salt"
+    "#c:salt"
   ],
   "result": {
     "id": "morefood:item_butter"

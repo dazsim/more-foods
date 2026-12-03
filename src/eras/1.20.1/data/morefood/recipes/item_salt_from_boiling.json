@@ -3,7 +3,7 @@
   "ingredients": [],
   "water": 1000,
   "result": {
-    "item": "morefood:item_salt"
+    "item": "workshopcore:salt"
   },
   "portions": 2,
   "cookingtime": 400,

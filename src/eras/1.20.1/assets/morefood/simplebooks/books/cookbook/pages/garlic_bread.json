@@ -49,7 +49,7 @@
       "appliance": "morefood:item_pot",
       "on": "morefood:block_stove",
       "output": {
-        "item": "morefood:item_salt",
+        "item": "workshopcore:salt",
         "count": 2
       }
     },
@@ -58,7 +58,7 @@
       "inputs": [
         "morefood:item_mixing_bowl",
         "morefood:item_flour",
-        "morefood:item_salt",
+        "workshopcore:salt",
         "minecraft:water_bucket"
       ],
       "output": "morefood:item_dough"
@@ -102,7 +102,7 @@
           ],
           "name": "Milk Bucket or Bottle"
         },
-        "morefood:item_salt"
+        "workshopcore:salt"
       ],
       "output": "morefood:item_butter"
     },

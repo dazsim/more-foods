@@ -141,7 +141,19 @@ MACHINE = {"morefood:grinding": ("morefood:block_grinder", "crank it or\nfuel th
            "morefood:washing": ("morefood:block_kitchen_sink", "use it on the\nsink or hopper\nit in")}
 
 
+# cookbook pages show Core's salt, even when the recipe takes the c:salt tag
+SALT = "workshopcore:salt"
+SALT_IDS = {SALT, "morefood:item_salt", "#c:salt", "#c:dusts/salt", "#forge:dusts/salt"}
+
+
+def show_item(i):
+    if isinstance(i, list):
+        return [show_item(x) for x in i]
+    return SALT if i in SALT_IDS else i
+
+
 def ref(i, **kw):
+    i = show_item(i)
     if isinstance(i, list):
         d = {"items": i, "name": name(i)}
     elif i.startswith("#"):
@@ -383,7 +395,15 @@ for pid, j in pages.items():
 
 # used-in links on the crop pages, 3 columns
 USED_IN_MAX = 30
-allpages = {os.path.basename(f)[:-5]: load(f) for f in glob.glob(f"{PAGES}/*.json")}
+def rewrite_salt(node):
+    if isinstance(node, dict):
+        return {k: rewrite_salt(v) for k, v in node.items()}
+    if isinstance(node, list):
+        return [rewrite_salt(v) for v in node]
+    return show_item(node) if isinstance(node, str) else node
+
+
+allpages = {os.path.basename(f)[:-5]: rewrite_salt(load(f)) for f in glob.glob(f"{PAGES}/*.json")}
 
 
 def needs(j):

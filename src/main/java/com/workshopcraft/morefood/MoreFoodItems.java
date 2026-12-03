@@ -59,7 +59,6 @@ public class MoreFoodItems {
         fryingPan = item(registry, "item_frying_pan", props().stacksTo(1));
         tool(registry, "item_juicer");
         tool(registry, "item_mincer");
-        item(registry, "item_salt", props());
         item(registry, "item_flour", props());
         item(registry, "item_dough", props());
         item(registry, "item_suet", props());
